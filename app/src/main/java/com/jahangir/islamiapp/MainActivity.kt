@@ -4,6 +4,7 @@ import android.app.Application
 import android.media.MediaPlayer
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -693,7 +694,19 @@ fun IslamiApp(vm: IslamiViewModel = viewModel()) {
     var qaFocus by remember { mutableStateOf("") }
     var wordFocus by remember { mutableStateOf("") }
     val surahsForSearch by vm.surahs.collectAsState()
+    val selectedSurah by vm.selectedSurah.collectAsState()
     val tabs = listOf("কুরআন", "নামাজ", "দোয়া", "প্রশ্ন-উত্তর", "শব্দার্থ", "তসবিহ")
+
+    // Back button: first go back to the previous screen (ayah -> surah list,
+    // search -> clear search, other tab -> Quran tab). Only exit when already
+    // on the Quran surah list with no search open.
+    BackHandler(enabled = globalQuery.isNotBlank() || selectedSurah != null || tab != 0) {
+        when {
+            selectedSurah != null -> vm.backToSurahList()
+            globalQuery.isNotBlank() -> globalQuery = ""
+            tab != 0 -> tab = 0
+        }
+    }
 
     LaunchedEffect(Unit) {
         vm.loadSurahs()
